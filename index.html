@@ -65,6 +65,14 @@
   @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   @keyframes grow{from{width:0}to{width:var(--w)}}
+  @keyframes word{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #stage.leaving{pointer-events:none}
+  .finale{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:0 0 14px;padding-bottom:12px;border-bottom:2px solid var(--line);
+    font-size:1.6rem;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+  .finale span{opacity:0;animation:word .4s ease-out forwards}
+  .finale span:nth-child(1){color:var(--ink);animation-delay:.1s}
+  .finale span:nth-child(2){color:var(--teal);animation-delay:.5s}
+  .finale .last{color:var(--coral);font-size:2.9rem;animation-delay:.9s}
 
   /* notice */
   .words{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 14px}
@@ -148,6 +156,7 @@
 
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .finale span{opacity:1}
   }
 </style>
 </head>
@@ -185,7 +194,7 @@ const NOTICE = [
   {w:"happy",    c:"happier",        s:"happiest",       g:"y",    why:"<b>Happy</b> ends in a consonant + <b>y</b>. Change the <b>y</b> to <b>i</b>, then add -er / -est."},
   {w:"easy",     c:"easier",         s:"easiest",        g:"y",    why:"<b>Easy</b> ends in a consonant + <b>y</b>. Change the <b>y</b> to <b>i</b>, then add -er / -est."},
   {w:"dangerous",c:"more dangerous", s:"most dangerous", g:"more", why:"<b>Dangerous</b> is a long word. The word stays the same: we put <b>more</b> or <b>most</b> in front."},
-  {w:"famous",   c:"more famous",    s:"most famous",    g:"more", why:"<b>Famous</b> has two beats, but it does not end in -y. We use <b>more</b> / <b>most</b>. (Happy is different!)"},
+  {w:"famous",   c:"more famous",    s:"most famous",    g:"more", why:"<b>Famous</b> has two beats, but it does not end in -y. Longer words like this usually take <b>more</b> / <b>most</b>. (Happy is different: it ends in -y.)"},
   {w:"good",     c:"better",         s:"best",           g:"irr",  why:"<b>Good</b> is irregular. The word changes completely, so you have to learn it."},
   {w:"bad",      c:"worse",          s:"worst",          g:"irr",  why:"<b>Bad</b> is irregular. The word changes completely, so you have to learn it."},
   {w:"far",      c:"further",        s:"furthest",       g:"irr",  why:"<b>Far</b> is irregular. (You may also see <i>farther / farthest</i>.)"},
@@ -203,7 +212,7 @@ const DISC = [
   {w:"happy",    a:"y",   f:"happy → happier → happiest",
    e:"<b>Happy</b> ends in a consonant + y. Change y to i: happier, happiest. It has two beats, but we do not use more."},
   {w:"famous",   a:"more",f:"famous → more famous → most famous",
-   e:"<b>Famous</b> has two beats, but it does not end in -y. So we use more / most: more famous, most famous."},
+   e:"<b>Famous</b> has two beats, but it does not end in -y. Longer words like this usually take more / most: more famous, most famous."},
   {w:"tall",     a:"er",  f:"tall → taller → tallest",
    e:"<b>Tall</b> is a short word (one beat): taller, tallest."},
   {w:"big",      a:"er",  f:"big → bigger → biggest",
@@ -215,11 +224,7 @@ const DISC = [
   {w:"large",    a:"er",  f:"large → larger → largest",
    e:"<b>Large</b> is a short word. It ends in -e, so we only add -r / -st: larger, largest."},
   {w:"beautiful",a:"more",f:"beautiful → more beautiful → most beautiful",
-   e:"<b>Beautiful</b> is a long word: more beautiful, most beautiful."},
-  {w:"noisy",    a:"y",   f:"noisy → noisier → noisiest",
-   e:"<b>Noisy</b> ends in a consonant + y: noisier, noisiest."},
-  {w:"strong",   a:"er",  f:"strong → stronger → strongest",
-   e:"<b>Strong</b> is a short word: stronger, strongest."}
+   e:"<b>Beautiful</b> is a long word: more beautiful, most beautiful."}
 ];
 function discWhy(chosen, answer, w){
   if(chosen==="y")    return `Look at the end of <b>${w}</b>. It does not end in a consonant + y, so there is no y to change.`;
@@ -274,21 +279,11 @@ const CHOOSE = [
    o:[{t:"worse", ok:1},
       {t:"worst", why:"<b>Worst</b> is for the whole group. Here we compare just two days."},
       {t:"badder",why:"<b>Badder</b> does not exist. Bad is irregular."}]},
-  {q:"Mia is the ___ singer in 6a. Everyone loves her voice.", f:"good → better → best",
-   e:"<b>Good → better → best.</b> <i>The … in 6a</i> means the whole class, so we need <b>best</b>.",
-   o:[{t:"best",   ok:1},
-      {t:"better", why:"<b>Better</b> compares two. <i>In 6a</i> means the whole class."},
-      {t:"goodest",why:"<b>Goodest</b> does not exist. Good is irregular."}]},
   {q:"I drink ___ juice than my brother. I only have one small glass a day.", f:"little → less → least",
    e:"<b>Little → less → least.</b> We compare two people (than), so we need <b>less</b>.",
    o:[{t:"less",   ok:1},
       {t:"least",  why:"<b>Least</b> is for three or more. Here we compare two people."},
-      {t:"littler",why:"<b>Littler</b> is not used for amounts. Little is irregular."}]},
-  {q:"Of the three drinks, water has the ___ sugar. It has none!", f:"little → less → least",
-   e:"<b>Little → less → least.</b> <i>Of the three</i> needs the biggest difference, so we need <b>least</b>.",
-   o:[{t:"least",   ok:1},
-      {t:"less",    why:"<b>Less</b> compares two things. <i>Of the three</i> needs <i>the least</i>."},
-      {t:"littlest",why:"<b>Littlest</b> is not used for amounts. Little is irregular."}]}
+      {t:"littler",why:"<b>Littler</b> is not used for amounts. Little is irregular."}]}
 ];
 
 /* REPAIR: pick the correct sentence */
@@ -338,7 +333,7 @@ const SKILLS = [
    tip:"Learn these by heart: good – better – best, bad – worse – worst, far – further – furthest, little – less – least."},
   {k:"mistakes",n:"Spotting mistakes", total:REPAIR.length,
    tip:"Use one way to compare, never two: -er / -est or more / most. Use <i>than</i> for two things and <i>the</i> for three or more."},
-  {k:"writing", n:"Writing", total:3,
+  {k:"writing", n:"Writing patterns", total:3, note:"Pattern check only. Your teacher reads the sentences for meaning.",
    tip:"Check each sentence: an -er word + <i>than</i>; <i>more</i> + a long word + <i>than</i>; <i>the</i> + an -est word or <i>the most</i>."}
 ];
 const score = {pattern:0,spelling:0,irregular:0,mistakes:0,writing:0};
@@ -379,12 +374,15 @@ function showFb(el,cls,html){
   el.className = "fb "+cls; el.innerHTML = html;
   el.classList.remove("rise"); void el.offsetWidth; el.classList.add("rise");
 }
+let goTimer = null, goId = 0;
 function go(i){
-  const swap = ()=>{ stageIdx=i; scrollNext=true; setProg(Math.min(i,6),0);
+  clearTimeout(goTimer);            /* a newer call always wins; stale swaps never run */
+  const id = ++goId;
+  const swap = ()=>{ if(id!==goId) return; stageIdx=i; scrollNext=true; setProg(Math.min(i,6),0);
     [notice,discover,build,choose,repair,create,results][i](); };
   if(calm || !stage.innerHTML){ swap(); return; }
-  stage.classList.add("leaving");
-  setTimeout(swap,130);
+  stage.classList.add("leaving");   /* pointer-events are off while leaving */
+  goTimer = setTimeout(swap,130);
 }
 
 /* =====================================================
@@ -400,7 +398,8 @@ function notice(){
     <div class="words" id="words">${NOTICE.map((n,i)=>`<button data-i="${i}" aria-pressed="false">${n.w}</button>`).join("")}</div>
     <h3>What you have found</h3>
     <div class="found" id="found"></div>
-    <div class="frame"><b>Two things?</b> Use <b>than</b>: taller <u>than</u>. &nbsp; <b>Three or more?</b> Use <b>the</b>: <u>the</u> tallest.</div>
+    <div class="frame"><b>Two things?</b> Use <b>than</b>: taller <u>than</u>. &nbsp; <b>Three or more?</b> Use <b>the</b>: <u>the</u> tallest.<br>
+      <b>Remember:</b> these are patterns, not unbreakable rules. Most longer words use more / most, but a few two-beat words (like <i>clever</i>) can use either.</div>
     <div class="row"><button class="primary" id="go" disabled>Continue →</button><span class="count" id="cnt"></span></div>`);
   const draw = ()=>{
     $("#found").innerHTML = GROUPS.map(g=>{
@@ -599,10 +598,10 @@ function create(){
       <textarea id="s3" rows="2"></textarea><div class="chk" id="c3"></div>
     </div>
     <div class="row">
-      <button id="chk">Check my sentences</button>
+      <button id="chk">Check the pattern</button>
       <button class="primary" id="fin" disabled>See my results →</button>
     </div>
-    <p class="lead" id="hintline" style="margin-top:10px">Check as many times as you like. Your first check counts for your results.</p>`);
+    <p class="lead" id="hintline" style="margin-top:10px">This check only looks for the grammar pattern, not for meaning. Your teacher will read your sentences to see whether they make sense and are true. You can check as many times as you like.</p>`);
   let scored = false;
   const words = s => (s.toLowerCase().match(/[a-z']+/g)||[]);
   function hasEr(w){ return w.some(x=>x.length>=5 && /(er|ier)$/.test(x) && !NOT_ER.has(x)); }
@@ -631,7 +630,7 @@ function create(){
       const ok = miss.length===0;
       if(ok) got++;
       out.className = "chk rise "+(ok?"ok":"no");
-      out.innerHTML = ok ? "✓ This sentence has the right pattern." : "Check it: "+miss.join("; ")+".";
+      out.innerHTML = ok ? "✓ Pattern found. Your teacher will check that it makes sense." : "Pattern check: "+miss.join("; ")+".";
     });
     if(!scored){ score.writing = got; scored = true; setProg(5,0.9); }
     $("#fin").disabled = false;
@@ -653,6 +652,7 @@ function results(){
   const sum = rows.reduce((a,r)=>a+r.v,0), max = rows.reduce((a,r)=>a+r.s.total,0);
   const weak = rows.filter(r=>r.p<.85);
   paint(`
+    <div class="finale" aria-label="Bigger. Better. Best."><span>Bigger.</span> <span>Better.</span> <span class="last">Best.</span></div>
     <span class="tag">Your results</span>
     <h2>What you can do now</h2>
     <p class="lead">Only first-time answers count. ${sum} of ${max} correct on the first try.</p>
@@ -661,6 +661,7 @@ function results(){
         <div class="top"><span class="nm">${r.s.n}</span><span class="fr">${r.v} / ${r.s.total}</span></div>
         <div class="meter"><i style="--w:${Math.round(r.p*100)}%"></i></div>
         <span class="state">${r.st}</span>
+        ${r.s.note?`<div class="lead" style="font-size:.88rem;margin-top:2px">${r.s.note}</div>`:""}
       </div>`).join("")}</div>
     <h3>${weak.length ? "Next steps" : "Well done"}</h3>
     ${weak.length
