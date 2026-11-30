@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bigger, Better, Best</title>
+<style>
+  :root{
+    --paper:#f6f1e7; --ink:#1d2b2a; --muted:#5d6b69; --card:#ffffff;
+    --teal:#0f6b66; --teal-d:#0a4d49; --teal-l:#d9efec;
+    --coral:#d9482b; --coral-l:#fbe3dc;
+    --sun:#f2b632; --sun-l:#fdf0cc;
+    --ok:#1b7f4b; --ok-l:#dcf3e5; --line:#e4dccb;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+    font-size:19px;line-height:1.45}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 18px 60px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h1{margin:0;font-size:2rem;letter-spacing:-.02em;line-height:1.05}
+  h1 span{color:var(--coral)}
+  .sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+  .steps{display:flex;gap:6px;margin:6px 0 16px}
+  .steps div{flex:1;text-align:center;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--muted);border-top:5px solid var(--line);padding-top:6px}
+  .steps div.done{border-color:var(--teal);color:var(--teal)}
+  .steps div.now{border-color:var(--coral);color:var(--coral)}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 3px 0 var(--line)}
+  .tag{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--teal-l);color:var(--teal-d);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  h2{margin:.1em 0 .3em;font-size:1.55rem;line-height:1.15}
+  p{margin:.4em 0 .8em}
+  .lead{color:var(--muted)}
+  button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);
+    border-radius:16px;min-height:56px;padding:10px 20px;font-weight:700;touch-action:manipulation;
+    transition:transform .08s, background .15s}
+  button:active{transform:translateY(2px)}
+  button.primary{background:var(--teal);border-color:var(--teal-d);color:#fff;box-shadow:0 4px 0 var(--teal-d)}
+  button.primary:active{box-shadow:0 1px 0 var(--teal-d);transform:translateY(3px)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  @media(max-width:640px){.rules{grid-template-columns:1fr} h1{font-size:1.6rem}}
+  .rule{border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:#fffdf8}
+  .rule h3{margin:0 0 6px;font-size:1rem}
+  .rule .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--coral);color:#fff;font-size:.85rem;margin-right:8px}
+  .ex{font-size:1.02rem;margin:3px 0}
+  .ex b{color:var(--teal-d)}
+  .arrow{color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+  .chip{min-height:48px;padding:6px 16px;border-radius:999px;border-width:2px;font-weight:700}
+  .chip.on{background:var(--ink);color:#fff}
+  .reveal{min-height:92px;border-radius:18px;background:var(--sun-l);border:2px dashed var(--sun);padding:14px 18px}
+  .reveal .big{font-size:1.4rem;font-weight:800}
+  .frame{background:var(--teal-l);border-radius:14px;padding:12px 16px;margin-top:10px;font-size:.98rem}
+  .q{font-size:1.45rem;font-weight:800;line-height:1.3;margin:6px 0 16px}
+  .q .gap{display:inline-block;min-width:110px;border-bottom:4px solid var(--coral);text-align:center;color:var(--coral)}
+  .q .hintword{color:var(--muted);font-weight:600;font-size:1.05rem}
+  .opts{display:grid;gap:12px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .opts button{text-align:left;font-size:1.15rem;padding:14px 18px}
+  .opts.two button{text-align:center;font-size:1.3rem}
+  button.right{background:var(--ok-l);border-color:var(--ok);color:var(--ok)}
+  button.wrong{background:var(--coral-l);border-color:var(--coral);color:var(--coral);text-decoration:line-through}
+  .fb{min-height:54px;margin-top:14px;padding:12px 16px;border-radius:14px;font-weight:600}
+  .fb.good{background:var(--ok-l);color:#14603a}
+  .fb.bad{background:var(--coral-l);color:#8f2c18}
+  .fb.hint{background:var(--sun-l);color:#6b4b00}
+  .count{color:var(--muted);font-size:.9rem;font-weight:700}
+  input[type=text]{font:inherit;font-weight:800;font-size:1.35rem;border:none;border-bottom:4px solid var(--coral);
+    background:var(--coral-l);border-radius:8px 8px 0 0;width:9.5em;padding:2px 10px;color:var(--ink);text-align:center;outline:none}
+  input[type=text]:focus{background:var(--sun-l)}
+  input.ok{border-color:var(--ok);background:var(--ok-l)}
+  textarea{width:100%;min-height:130px;font:inherit;font-size:1.05rem;border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;resize:vertical}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:1rem}
+  th,td{border:2px solid var(--line);padding:8px 12px;text-align:left}
+  th{background:var(--teal-l);color:var(--teal-d)}
+  .score{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+  .score div{border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fffdf8;font-weight:700}
+  .score span{float:right;color:var(--teal)}
+  .big-score{font-size:3rem;font-weight:900;color:var(--coral);line-height:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Bigger, <span>better</span>, best</h1>
+      <div class="sub">Comparing adjectives &middot; about 20 minutes &middot; work at your own pace</div>
+    </div>
+  </header>
+  <div class="steps" id="steps"></div>
+  <main class="card" id="stage"></main>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const FORMS = [
+  {w:"tall",c:"taller",s:"tallest",note:"Short word: add -er / -est"},
+  {w:"fast",c:"faster",s:"fastest",note:"Short word: add -er / -est"},
+  {w:"large",c:"larger",s:"largest",note:"Ends in -e: just add -r / -st"},
+  {w:"big",c:"bigger",s:"biggest",note:"One vowel + one consonant: double the last letter"},
+  {w:"happy",c:"happier",s:"happiest",note:"Consonant + y: change y to i"},
+  {w:"dangerous",c:"more dangerous",s:"most dangerous",note:"Long word: use more / most"},
+  {w:"beautiful",c:"more beautiful",s:"most beautiful",note:"Long word: use more / most"},
+  {w:"good",c:"better",s:"best",note:"Irregular: learn it!"},
+  {w:"bad",c:"worse",s:"worst",note:"Irregular: learn it!"},
+  {w:"far",c:"further",s:"furthest",note:"Irregular: learn it! (farther / farthest also exist)"}
+];
+
+const SORT = [
+  {w:"fast",syl:1,a:"short"},{w:"dangerous",syl:3,a:"long"},{w:"tall",syl:1,a:"short"},
+  {w:"beautiful",syl:3,a:"long"},{w:"strong",syl:1,a:"short"},{w:"famous",syl:2,a:"long"},
+  {w:"intelligent",syl:4,a:"long"},{w:"long",syl:1,a:"short"}
+];
+
+const SPELL = [
+  {s:"A blue whale is ___ than a shark.",b:"large",a:["larger"],h:"Ends in -e, so just add -r."},
+  {s:"A hippo is ___ than a goat.",b:"big",a:["bigger"],h:"One vowel + one consonant: double the last letter."},
+  {s:"Sloths are the ___ animals in the zoo.",b:"lazy",a:["laziest"],h:"Consonant + y: change y to i, then add -est."},
+  {s:"It is ___ today than it was yesterday.",b:"hot",a:["hotter"],h:"One vowel + one consonant: double the last letter."},
+  {s:"Of the three animals, the snake is the ___ one.",b:"thin",a:["thinnest"],h:"One vowel + one consonant: double the last letter, then add -est."},
+  {s:"A hamster is ___ than a spider.",b:"cute",a:["cuter"],h:"Ends in -e, so just add -r."},
+  {s:"This is the ___ question in the quiz.",b:"easy",a:["easiest"],h:"Consonant + y: change y to i, then add -est."},
+  {s:"Our dog is ___ than our cat.",b:"noisy",a:["noisier"],h:"Consonant + y: change y to i, then add -er."}
+];
+
+const IRREG = [
+  {q:"A sunny day is ___ than a rainy day.",o:["gooder","better","best"],a:"better",e:"good → better → best"},
+  {q:"That was the ___ film I have ever seen. I hated it!",o:["baddest","worse","worst"],a:"worst",e:"bad → worse → worst. Superlative, so we need the -st form."},
+  {q:"Prague is ___ from Sydney than from Vienna.",o:["farer","further","furthest"],a:"further",e:"far → further → furthest. Two places compared, so comparative."},
+  {q:"Today's weather is ___ than yesterday's. It's raining even harder!",o:["badder","worse","worst"],a:"worse",e:"bad → worse. Never 'badder'."},
+  {q:"Mia is the ___ singer in 6a.",o:["goodest","better","best"],a:"best",e:"good → better → best. Never 'goodest'."},
+  {q:"I drink ___ juice than my brother. He drinks litres of it!",o:["littler","less","least"],a:"less",e:"little → less → least (we use it with uncountable nouns like juice)."}
+];
+
+const FIX = [
+  {o:["The giraffe is more tall than the zebra.","The giraffe is taller than the zebra.","The giraffe is tallest than the zebra."],a:1,e:"tall is short, so taller. Don't mix more with -er."},
+  {o:["This is the beautifulest beach.","This is the most beautifullest beach.","This is the most beautiful beach."],a:2,e:"beautiful is long: the most beautiful."},
+  {o:["She is more happy today.","She is happier today.","She is more happier today."],a:1,e:"happy → happier (y becomes i). One comparison marker only."},
+  {o:["A cheetah is more fast than a lion.","A cheetah is fastest than a lion.","A cheetah is faster than a lion."],a:2,e:"fast is short: faster."},
+  {o:["My bag is heavyer than yours.","My bag is heavier than yours.","My bag is more heavy than yours."],a:1,e:"heavy → heavier. Change y to i."},
+  {o:["Elephants are the most big animals on land.","Elephants are the bigest animals on land.","Elephants are the biggest animals on land."],a:2,e:"big → biggest. Double the g."}
+];
+
+const LABELS = ["Recap","Sort","Spelling","Irregulars","Fix it"];
+const score = {sort:0,spell:0,irreg:0,fix:0};
+const total = {sort:SORT.length,spell:SPELL.length,irreg:IRREG.length,fix:FIX.length};
+let stepIdx = 0;
+
+/* ---------- HELPERS ---------- */
+const $ = s => document.querySelector(s);
+const stage = $("#stage");
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function esc(t){return t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+
+function drawSteps(){
+  $("#steps").innerHTML = LABELS.map((l,i)=>`<div class="${i<stepIdx?'done':i===stepIdx?'now':''}">${l}</div>`).join("");
+}
+function go(i){stepIdx=i;drawSteps();window.scrollTo({top:0,behavior:"smooth"});[recap,sortStep,spellStep,irregStep,fixStep,finish][i]()}
+
+/* ---------- STEP 0: RECAP ---------- */
+function recap(){
+  stage.innerHTML = `
+    <span class="tag">Step 1 &middot; about 3 minutes</span>
+    <h2>The four things to remember</h2>
+    <p class="lead">Compare <b>two</b> things with <b>than</b> (taller <u>than</u>). Compare <b>three or more</b> with <b>the</b> (<u>the</u> tallest).</p>
+    <div class="rules">
+      <div class="rule"><h3><span class="n">1</span>Short words</h3>
+        <div class="ex"><b>tall</b> <span class="arrow">→</span> taller <span class="arrow">→</span> the tallest</div>
+        <div class="ex">Add <b>-er</b> / <b>-est</b>.</div></div>
+      <div class="rule"><h3><span class="n">2</span>Long words</h3>
+        <div class="ex"><b>dangerous</b> <span class="arrow">→</span> more dangerous <span class="arrow">→</span> the most dangerous</div>
+        <div class="ex">Use <b>more</b> / <b>most</b>.</div></div>
+      <div class="rule"><h3><span class="n">3</span>Spelling changes</h3>
+        <div class="ex">large → larger → largest <small>(-e)</small></div>
+        <div class="ex">big → bigger → biggest <small>(double it)</small></div>
+        <div class="ex">happy → happier → happiest <small>(y → i)</small></div></div>
+      <div class="rule"><h3><span class="n">4</span>Irregulars</h3>
+        <div class="ex">good → better → best</div>
+        <div class="ex">bad → worse → worst</div>
+        <div class="ex">far → further → furthest</div></div>
+    </div>
+    <p><b>Try it:</b> tap a word to see its forms.</p>
+    <div class="chips" id="chips">${FORMS.map((f,i)=>`<button class="chip" data-i="${i}">${f.w}</button>`).join("")}</div>
+    <div class="reveal" id="rev"><span class="lead">Tap a word above&hellip;</span></div>
+    <div class="row"><button class="primary" id="go">Start the activities →</button></div>`;
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+    const f = FORMS[b.dataset.i];
+    $("#rev").innerHTML = `<div class="big">${f.w} <span class="arrow">→</span> ${f.c} <span class="arrow">→</span> the ${f.s}</div><div class="lead">${f.note}</div>`;
+  });
+  $("#go").onclick = ()=>go(1);
+}
+
+/* ---------- GENERIC CHOICE ENGINE ---------- */
+function choiceRun({items,key,tag,title,render,onDone}){
+  let i=0;
+  function show(){
+    const it = items[i]; let firstTry = true;
+    const opts = it.opts;
+    stage.innerHTML = `
+      <span class="tag">${tag}</span>
+      <div class="count">${i+1} of ${items.length}</div>
+      <h2>${title}</h2>
+      <div class="q">${render(it)}</div>
+      <div class="opts ${it.two?'two':''}" id="opts">${opts.map((o,k)=>`<button data-k="${k}">${esc(o.t)}</button>`).join("")}</div>
+      <div class="fb" id="fb"></div>
+      <div class="row"><button class="primary" id="next" disabled>${i<items.length-1?"Next →":"Finish this step →"}</button></div>`;
+    document.querySelectorAll("#opts button").forEach(b=>b.onclick=()=>{
+      const o = opts[b.dataset.k], fb = $("#fb");
+      if(o.ok){
+        b.classList.add("right");
+        document.querySelectorAll("#opts button").forEach(x=>x.disabled=true);
+        if(firstTry) score[key]++;
+        fb.className="fb good"; fb.innerHTML = (firstTry?"Yes! ":"Got it. ")+it.e;
+        $("#next").disabled=false; $("#next").focus();
+      } else {
+        firstTry=false; b.classList.add("wrong"); b.disabled=true;
+        fb.className="fb bad"; fb.textContent="Not quite. Have another go.";
+      }
+    });
+    $("#next").onclick=()=>{ i++; i<items.length ? show() : onDone(); };
+  }
+  show();
+}
+
+/* ---------- STEP 1: SORT ---------- */
+function sortStep(){
+  const items = shuffle(SORT).map(x=>({
+    ...x, two:true,
+    opts:[{t:"-er / -est",ok:x.a==="short"},{t:"more / most",ok:x.a==="long"}],
+    e: x.a==="short" ? `<b>${x.w}</b> has ${x.syl} syllable, so: ${x.w}${/e$/.test(x.w)?'r':'er'}.` : `<b>${x.w}</b> has ${x.syl} syllables, so: more ${x.w}.`
+  }));
+  choiceRun({items,key:"sort",tag:"Step 2 &middot; about 3 minutes",title:"Which pattern does it take?",
+    render:it=>`<span style="font-size:2rem;color:var(--teal-d)">${it.w}</span>`,
+    onDone:()=>go(2)});
+}
+
+/* ---------- STEP 2: SPELLING (typed) ---------- */
+function spellStep(){
+  const items = shuffle(SPELL); let i=0;
+  function show(){
+    const it = items[i]; let tries=0, done=false;
+    const html = esc(it.s).replace("___",`<input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`);
+    stage.innerHTML = `
+      <span class="tag">Step 3 &middot; about 5 minutes</span>
+      <div class="count">${i+1} of ${items.length}</div>
+      <h2>Type the correct form</h2>
+      <div class="q">${html} <span class="hintword">(${it.b})</span></div>
+      <div class="row"><button class="primary" id="chk">Check</button></div>
+      <div class="fb" id="fb"></div>
+      <div class="row"><button class="primary" id="next" disabled>${i<items.length-1?"Next →":"Finish this step →"}</button></div>`;
+    const inp=$("#ans"); inp.focus();
+    function check(){
+      if(done) return;
+      const v = inp.value.trim().toLowerCase().replace(/^the\s+/,"");
+      if(!v) return;
+      const fb=$("#fb");
+      if(it.a.includes(v)){
+        done=true; inp.classList.add("ok"); inp.disabled=true;
+        if(tries===0) score.spell++;
+        fb.className="fb good"; fb.innerHTML = `Correct: <b>${it.b} → ${it.a[0]}</b>.`;
+        $("#next").disabled=false; $("#chk").disabled=true; $("#next").focus();
+      } else {
+        tries++;
+        if(tries===1){ fb.className="fb hint"; fb.innerHTML=`Not quite. <b>Hint:</b> ${it.h}`; inp.select(); }
+        else { done=true; inp.value=it.a[0]; inp.disabled=true; fb.className="fb bad";
+          fb.innerHTML=`The answer is <b>${it.a[0]}</b>. ${it.h}`; $("#next").disabled=false; $("#chk").disabled=true; }
+      }
+    }
+    $("#chk").onclick=check;
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){ if(done&&!$("#next").disabled)$("#next").click(); else check(); }});
+    $("#next").onclick=()=>{i++; i<items.length?show():go(3)};
+  }
+  show();
+}
+
+/* ---------- STEP 3: IRREGULARS ---------- */
+function irregStep(){
+  const items = shuffle(IRREG).map(x=>({
+    ...x, opts:shuffle(x.o).map(t=>({t,ok:t===x.a}))
+  }));
+  choiceRun({items,key:"irreg",tag:"Step 4 &middot; about 4 minutes",title:"Choose the right irregular form",
+    render:it=>esc(it.q).replace("___",`<span class="gap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`),
+    onDone:()=>go(4)});
+}
+
+/* ---------- STEP 4: FIX IT ---------- */
+function fixStep(){
+  const items = shuffle(FIX).map(x=>({
+    ...x, opts:shuffle(x.o.map((t,k)=>({t,ok:k===x.a})))
+  }));
+  choiceRun({items,key:"fix",tag:"Step 5 &middot; about 5 minutes",title:"Which sentence is correct?",
+    render:()=>"Tap the sentence with <u>no mistakes</u>.",
+    onDone:()=>go(5)});
+}
+
+/* ---------- FINISH ---------- */
+function finish(){
+  const sum = Object.values(score).reduce((a,b)=>a+b,0), max = Object.values(total).reduce((a,b)=>a+b,0);
+  const msg = sum/max>=.85 ? "Superlative work: the best kind of work." : sum/max>=.6 ? "Better than before. A little more practice and you'll be the best." : "Good effort. Come back to the recap and try again: it gets easier.";
+  stage.innerHTML = `
+    <span class="tag">Finished</span>
+    <h2>Your score <span class="big-score">${sum}/${max}</span></h2>
+    <p class="lead">${msg} (Points are for correct answers on the first try.)</p>
+    <div class="score">
+      <div>Sorting <span>${score.sort}/${total.sort}</span></div>
+      <div>Spelling <span>${score.spell}/${total.spell}</span></div>
+      <div>Irregulars <span>${score.irreg}/${total.irreg}</span></div>
+      <div>Fix it <span>${score.fix}/${total.fix}</span></div>
+    </div>
+    <h2 style="margin-top:22px">Finished early? Write three sentences.</h2>
+    <p>Compare these animals. Use one <b>-er</b> sentence, one <b>more</b> sentence, and one <b>the -est / the most</b> sentence.</p>
+    <table>
+      <tr><th>Animal</th><th>Top speed (about)</th><th>Weight (about)</th></tr>
+      <tr><td>Cheetah</td><td>100 km/h</td><td>50 kg</td></tr>
+      <tr><td>Lion</td><td>80 km/h</td><td>190 kg</td></tr>
+      <tr><td>Giraffe</td><td>55 km/h</td><td>1,200 kg</td></tr>
+      <tr><td>African elephant</td><td>40 km/h</td><td>6,000 kg</td></tr>
+    </table>
+    <div class="frame">Starters: &ldquo;A lion is ___ than&hellip;&rdquo; &middot; &ldquo;An elephant is more ___ than&hellip;&rdquo; &middot; &ldquo;The ___ animal in the table is&hellip;&rdquo;</div>
+    <textarea placeholder="Write here&hellip;"></textarea>
+    <div class="row"><button id="again">Try the activities again</button></div>`;
+  $("#again").onclick=()=>location.reload();
+}
+
+drawSteps(); recap();
+</script>
+</body>
+</html>
